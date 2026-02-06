@@ -1,0 +1,140 @@
+<section class="product-page">
+  <header class="page-header">
+    <div class="header-top">
+      <div>
+        <h1>Products</h1>
+        <p>Browse the current catalog at a glance.</p>
+      </div>
+      <button class="primary" type="button" (click)="onAddClick()">
+        Add Product
+      </button>
+    </div>
+  </header>
+
+  <div class="product-grid">
+    <div class="grid-row" *ngIf="isLoading$ | async">
+      <div class="cell">Loading products...</div>
+    </div>
+
+    <div class="grid-row grid-header">
+      <div class="cell" *ngFor="let column of columns">
+        {{ column.header }}
+      </div>
+      <div class="cell">Actions</div>
+    </div>
+
+    <div
+      class="grid-row data-row"
+      *ngFor="let product of (products$ | async)"
+    >
+      <div class="cell" data-label="Id">{{ product.id }}</div>
+      <div class="cell" data-label="Name">{{ product.name }}</div>
+      <div class="cell" data-label="Description">
+        {{ product.description || '-' }}
+      </div>
+      <div class="cell" data-label="Price">{{ product.price | currency }}</div>
+      <div class="cell" data-label="StockQuantity">
+        {{ product.stockQuantity ?? '-' }}
+      </div>
+      <div class="cell" data-label="CategoryId">
+        {{ product.categoryId || '-' }}
+      </div>
+      <div class="cell actions" data-label="Actions">
+        <button class="ghost" type="button" (click)="onEditClick(product)">
+          Edit
+        </button>
+        <button class="danger" type="button" (click)="onDeleteClick(product)">
+          Delete
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-row no-data" *ngIf="(products$ | async)?.length === 0 && !(isLoading$ | async)">
+      <div class="cell">No data found.</div>
+    </div>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="isModalOpen">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>{{ modalMode === 'add' ? 'Add Product' : 'Edit Product' }}</h2>
+      <button class="ghost" type="button" (click)="onCancel()">Close</button>
+    </div>
+
+    <form class="modal-body" (ngSubmit)="onSave()">
+      <label *ngIf="modalMode === 'edit'">
+        Id
+        <input
+          type="text"
+          name="id"
+          [(ngModel)]="form.id"
+          readonly
+        />
+      </label>
+
+      <label>
+        Name
+        <input type="text" name="name" [(ngModel)]="form.name" required />
+      </label>
+
+      <label>
+        Description
+        <input
+          type="text"
+          name="description"
+          [(ngModel)]="form.description"
+        />
+      </label>
+
+      <label>
+        Price
+        <input
+          type="number"
+          name="price"
+          [(ngModel)]="form.price"
+          min="0"
+          step="0.01"
+          required
+        />
+      </label>
+
+      <label>
+        StockQuantity
+        <input
+          type="number"
+          name="stockQuantity"
+          [(ngModel)]="form.stockQuantity"
+          min="0"
+          step="1"
+        />
+      </label>
+
+      <label>
+        CategoryId
+        <input
+          type="text"
+          name="categoryId"
+          [(ngModel)]="form.categoryId"
+        />
+      </label>
+
+      <div class="modal-actions">
+        <button class="ghost" type="button" (click)="onCancel()">Cancel</button>
+        <button class="primary" type="submit">
+          {{ modalMode === 'add' ? 'Add' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="alert-backdrop" *ngIf="(alert$ | async) as alert">
+  <div class="alert-popup" [class.alert-error]="alert.type === 'error'">
+    <h3>{{ alert.type === 'error' ? 'Error' : 'Success' }}</h3>
+    <p>{{ alert.message }}</p>
+    <button class="primary" type="button" (click)="onAlertClose()">
+      OK
+    </button>
+  </div>
+</div>
